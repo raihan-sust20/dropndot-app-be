@@ -1,4 +1,4 @@
-import { Body, Controller, Post, HttpCode, HttpStatus } from '@nestjs/common';
+import { Body, Controller, Post, HttpCode, HttpStatus, Get } from '@nestjs/common';
 import { ClientCreateDto } from './dto/client-create.dto';
 import { ClientService } from './client.service';
 import {
@@ -8,14 +8,6 @@ import {
   ApiCreatedResponse,
   ApiProperty,
 } from '@nestjs/swagger';
-
-class ClientIdResponse {
-  @ApiProperty({
-    description: 'The unique ID of the newly created client.',
-    example: 42,
-  })
-  id: number;
-}
 
 @ApiTags('clients')
 @Controller('clients')
@@ -33,7 +25,6 @@ export class ClientController {
   })
   @ApiCreatedResponse({
     description: 'Client successfully created.',
-    type: ClientIdResponse, // Only show the ID in the response for simplicity
   })
   async createClient(@Body() clientCreateDto: ClientCreateDto): Promise<any> {
     console.log('clientCreateDto', clientCreateDto);
@@ -43,6 +34,15 @@ export class ClientController {
       await this.clientService.createClient(clientCreateDto);
 
     // Return a simplified response
-    return { success: true};
+    return { success: true };
+  }
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get a list of all clients.',
+  })
+  async getClientList() {
+    return this.clientService.getClientList();
   }
 }
